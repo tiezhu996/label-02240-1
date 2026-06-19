@@ -83,6 +83,24 @@
       </div>
     </section>
 
+    <!-- 最近看过 -->
+    <section v-if="recentItems.length" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">最近看过</h2>
+          <div class="header-actions">
+            <button class="clear-btn" @click="handleClearRecent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+              清空记录
+            </button>
+          </div>
+        </div>
+        <div class="item-grid">
+          <ItemCard v-for="item in recentItems.slice(0, 8)" :key="item.id" :item="item" />
+        </div>
+      </div>
+    </section>
+
     <!-- 最新上架 -->
     <section class="page-section">
       <div class="container">
@@ -123,6 +141,7 @@ import { useRouter } from 'vue-router'
 import { useItemStore } from '@/stores/item'
 import { GAME_TYPES } from '@/constants'
 import ItemCard from '@/components/ItemCard.vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const router = useRouter()
 const itemStore = useItemStore()
@@ -132,6 +151,7 @@ onMounted(() => { itemStore.init() })
 
 const hotItems = computed(() => itemStore.getHotItems())
 const latestItems = computed(() => itemStore.getLatestItems())
+const recentItems = computed(() => itemStore.getRecentViewItems())
 
 const doSearch = () => {
   const kw = heroSearch.value.trim()
@@ -141,6 +161,12 @@ const doSearch = () => {
 
 const onImgError = (e) => {
   e.target.style.display = 'none'
+}
+
+const handleClearRecent = async () => {
+  await ElMessageBox.confirm('确认清空所有浏览记录？', '清空记录', { confirmButtonText: '清空', cancelButtonText: '取消', type: 'warning' })
+  itemStore.clearRecentViews()
+  ElMessage.success('浏览记录已清空')
 }
 
 const advantages = [
@@ -433,6 +459,12 @@ const advantages = [
   .section-title {
     margin-bottom: 0;
   }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 }
 
 .view-all-btn {
@@ -452,6 +484,26 @@ const advantages = [
   &:hover {
     border-color: var(--color-primary);
     color: var(--color-primary);
+  }
+}
+
+.clear-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.25s;
+
+  &:hover {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
   }
 }
 
