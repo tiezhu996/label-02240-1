@@ -52,6 +52,7 @@ const generateSeedData = () => {
 export const useItemStore = defineStore('item-store', () => {
   const items = ref([])
   const favorites = ref([]) // 收藏的 itemId 列表
+  const recentViewed = ref([]) // 最近看过：{ itemId, viewedAt } 时间倒序
 
   // 初始化数据
   const init = () => {
@@ -134,6 +135,33 @@ export const useItemStore = defineStore('item-store', () => {
     return items.value.filter(i => favorites.value.includes(i.id))
   }
 
+  // 记录一次浏览到"最近看过"，按时间倒序，避免重复
+  const addRecentViewed = (itemId) => {
+    if (!itemId) return
+    const idx = recentViewed.value.findIndex(r => r.itemId === itemId)
+    if (idx !== -1) recentViewed.value.splice(idx, 1)
+    recentViewed.value.unshift({ itemId, viewedAt: new Date().toISOString() })
+    // 最多保留最近 50 条
+    if (recentViewed.value.length > 50) {
+      recentViewed.value.splice(50)
+    }
+  }
+
+  // 按时间倒序返回最近看过的账号（仅返回当前仍存在的账号）
+  const getRecentViewedItems = (limit) => {
+    const list = recentViewed.value
+      .map(r => {
+        const item = items.value.find(i => i.id === r.itemId)
+        return item ? { ...item, viewedAt: r.viewedAt } : null
+      })
+      .filter(Boolean)
+    return typeof limit === 'number' ? list.slice(0, limit) : list
+  }
+
+  const clearRecentViewed = () => {
+    recentViewed.value = []
+  }
+
   const getMyPublished = (userId) => {
     return items.value.filter(i => i.sellerId === userId)
   }
@@ -153,7 +181,8 @@ export const useItemStore = defineStore('item-store', () => {
     getItemById, getItemsByGame, searchItems,
     getHotItems, getLatestItems, publishItem,
     incrementView, toggleFavorite, isFavorited,
-    getFavoriteItems, getMyPublished, removeItem, updateItemStatus
+    getFavoriteItems, getMyPublished, removeItem, updateItemStatus,
+    recentViewed, addRecentViewed, getRecentViewedItems, clearRecentViewed
   }
 }, {
   persist: true

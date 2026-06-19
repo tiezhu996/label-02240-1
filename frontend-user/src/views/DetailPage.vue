@@ -136,7 +136,13 @@ const buying = ref(false)
 
 onMounted(() => {
   itemStore.init()
-  if (route.params.id) itemStore.incrementView(route.params.id)
+  if (route.params.id) {
+    itemStore.incrementView(route.params.id)
+    // 仅当账号仍存在时才记录到"最近看过"
+    if (itemStore.getItemById(route.params.id)) {
+      itemStore.addRecentViewed(route.params.id)
+    }
+  }
 })
 
 const item = computed(() => itemStore.getItemById(route.params.id))

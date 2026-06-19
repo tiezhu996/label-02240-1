@@ -67,6 +67,28 @@
       </div>
     </section>
 
+    <!-- 最近看过 -->
+    <section v-if="recentItems.length" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">最近看过</h2>
+          <div class="section-actions">
+            <button class="view-all-btn" @click="$router.push({ path: '/profile', query: { tab: 'recent' } })">
+              查看全部
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+            <button class="view-all-btn danger" @click="clearRecent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+              清空
+            </button>
+          </div>
+        </div>
+        <div class="item-grid">
+          <ItemCard v-for="item in recentItems" :key="item.id" :item="item" />
+        </div>
+      </div>
+    </section>
+
     <!-- 热门推荐 -->
     <section class="page-section">
       <div class="container">
@@ -123,6 +145,7 @@ import { useRouter } from 'vue-router'
 import { useItemStore } from '@/stores/item'
 import { GAME_TYPES } from '@/constants'
 import ItemCard from '@/components/ItemCard.vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const router = useRouter()
 const itemStore = useItemStore()
@@ -132,11 +155,24 @@ onMounted(() => { itemStore.init() })
 
 const hotItems = computed(() => itemStore.getHotItems())
 const latestItems = computed(() => itemStore.getLatestItems())
+const recentItems = computed(() => itemStore.getRecentViewedItems(8))
 
 const doSearch = () => {
   const kw = heroSearch.value.trim()
   if (!kw) return
   router.push({ name: 'Search', query: { q: kw } })
+}
+
+const clearRecent = async () => {
+  try {
+    await ElMessageBox.confirm('确认清空最近看过的记录？', '清空确认', {
+      confirmButtonText: '清空', cancelButtonText: '取消', type: 'warning'
+    })
+    itemStore.clearRecentViewed()
+    ElMessage.success('已清空')
+  } catch {
+    // 用户取消
+  }
 }
 
 const onImgError = (e) => {
@@ -433,6 +469,12 @@ const advantages = [
   .section-title {
     margin-bottom: 0;
   }
+
+  .section-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
 }
 
 .view-all-btn {
@@ -452,6 +494,11 @@ const advantages = [
   &:hover {
     border-color: var(--color-primary);
     color: var(--color-primary);
+  }
+
+  &.danger:hover {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
   }
 }
 
