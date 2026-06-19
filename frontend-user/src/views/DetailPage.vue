@@ -136,7 +136,10 @@ const buying = ref(false)
 
 onMounted(() => {
   itemStore.init()
-  if (route.params.id) itemStore.incrementView(route.params.id)
+  if (route.params.id) {
+    itemStore.incrementView(route.params.id)
+    itemStore.addToRecentHistory(route.params.id)
+  }
 })
 
 const item = computed(() => itemStore.getItemById(route.params.id))
