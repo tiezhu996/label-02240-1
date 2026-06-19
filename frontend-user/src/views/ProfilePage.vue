@@ -83,6 +83,22 @@
           </div>
           <el-empty v-else description="暂无收藏" />
         </el-tab-pane>
+
+        <el-tab-pane :label="`最近看过 (${historyItems.length})`" name="history">
+          <div v-if="historyItems.length" class="history-section">
+            <div class="history-header">
+              <span class="history-hint">共 {{ historyItems.length }} 条浏览记录，按时间倒序排列</span>
+              <button class="act-btn danger" @click="handleClearHistory">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                一键清空
+              </button>
+            </div>
+            <div class="fav-grid">
+              <ItemCard v-for="item in historyItems" :key="item.id" :item="item" />
+            </div>
+          </div>
+          <el-empty v-else description="暂无浏览记录" />
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
@@ -107,6 +123,7 @@ const activeTab = ref(route.query.tab || 'orders')
 const myOrders = computed(() => orderStore.getMyOrders(userStore.currentUser?.id))
 const myPublished = computed(() => itemStore.getMyPublished(userStore.currentUser?.id))
 const favItems = computed(() => itemStore.getFavoriteItems())
+const historyItems = computed(() => itemStore.getViewHistoryItems())
 
 const stats = computed(() => [
   { num: myPublished.value.length, label: '发布' },
@@ -128,7 +145,6 @@ const payOrder = async (order) => {
 const cancelOrder = async (order) => {
   await ElMessageBox.confirm('确认取消订单？', '取消订单', { confirmButtonText: '确认', cancelButtonText: '返回', type: 'warning' })
   orderStore.updateOrderStatus(order.id, 'cancelled')
-  // 恢复商品状态为可售
   itemStore.updateItemStatus(order.itemId, 'on_sale')
   ElMessage.info('订单已取消')
 }
@@ -143,6 +159,16 @@ const removeItem = async (item) => {
   await ElMessageBox.confirm('确认删除？', '删除确认', { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' })
   itemStore.removeItem(item.id)
   ElMessage.success('已删除')
+}
+
+const handleClearHistory = async () => {
+  await ElMessageBox.confirm('确认清空所有浏览记录？', '清空确认', {
+    confirmButtonText: '确认清空',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+  itemStore.clearViewHistory()
+  ElMessage.success('浏览记录已清空')
 }
 </script>
 
@@ -345,6 +371,9 @@ const removeItem = async (item) => {
 }
 
 .act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 6px 16px;
   border: 1px solid var(--color-border);
   border-radius: 6px;
@@ -439,6 +468,24 @@ const removeItem = async (item) => {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 18px;
+}
+
+.history-section {
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    .history-hint {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+  }
 }
 
 @media (max-width: 768px) {

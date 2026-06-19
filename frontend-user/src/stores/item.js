@@ -52,6 +52,7 @@ const generateSeedData = () => {
 export const useItemStore = defineStore('item-store', () => {
   const items = ref([])
   const favorites = ref([]) // 收藏的 itemId 列表
+  const viewHistory = ref([]) // 浏览历史 [{ itemId, viewedAt }]
 
   // 初始化数据
   const init = () => {
@@ -134,6 +135,27 @@ export const useItemStore = defineStore('item-store', () => {
     return items.value.filter(i => favorites.value.includes(i.id))
   }
 
+  const addToHistory = (itemId) => {
+    const existingIdx = viewHistory.value.findIndex(h => h.itemId === itemId)
+    if (existingIdx !== -1) {
+      viewHistory.value.splice(existingIdx, 1)
+    }
+    viewHistory.value.unshift({ itemId, viewedAt: new Date().toISOString() })
+    if (viewHistory.value.length > 50) {
+      viewHistory.value = viewHistory.value.slice(0, 50)
+    }
+  }
+
+  const getViewHistoryItems = () => {
+    return viewHistory.value
+      .map(h => items.value.find(i => i.id === h.itemId))
+      .filter(i => i)
+  }
+
+  const clearViewHistory = () => {
+    viewHistory.value = []
+  }
+
   const getMyPublished = (userId) => {
     return items.value.filter(i => i.sellerId === userId)
   }
@@ -149,11 +171,12 @@ export const useItemStore = defineStore('item-store', () => {
   }
 
   return {
-    items, favorites, allItems, init,
+    items, favorites, viewHistory, allItems, init,
     getItemById, getItemsByGame, searchItems,
     getHotItems, getLatestItems, publishItem,
     incrementView, toggleFavorite, isFavorited,
-    getFavoriteItems, getMyPublished, removeItem, updateItemStatus
+    getFavoriteItems, addToHistory, getViewHistoryItems,
+    clearViewHistory, getMyPublished, removeItem, updateItemStatus
   }
 }, {
   persist: true
