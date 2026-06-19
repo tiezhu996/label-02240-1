@@ -83,6 +83,22 @@
           </div>
           <el-empty v-else description="暂无收藏" />
         </el-tab-pane>
+
+        <el-tab-pane label="最近看过" name="recent">
+          <div v-if="recentItems.length">
+            <div class="recent-toolbar">
+              <span class="recent-count">共 {{ recentItems.length }} 条记录</span>
+              <button class="act-btn danger" @click="clearRecent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" style="margin-right:4px;vertical-align:-2px"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                一键清空
+              </button>
+            </div>
+            <div class="fav-grid">
+              <ItemCard v-for="item in recentItems" :key="item.id" :item="item" />
+            </div>
+          </div>
+          <el-empty v-else description="暂无浏览记录" />
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
@@ -107,6 +123,7 @@ const activeTab = ref(route.query.tab || 'orders')
 const myOrders = computed(() => orderStore.getMyOrders(userStore.currentUser?.id))
 const myPublished = computed(() => itemStore.getMyPublished(userStore.currentUser?.id))
 const favItems = computed(() => itemStore.getFavoriteItems())
+const recentItems = computed(() => itemStore.getRecentViewedItems())
 
 const stats = computed(() => [
   { num: myPublished.value.length, label: '发布' },
@@ -143,6 +160,18 @@ const removeItem = async (item) => {
   await ElMessageBox.confirm('确认删除？', '删除确认', { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' })
   itemStore.removeItem(item.id)
   ElMessage.success('已删除')
+}
+
+const clearRecent = async () => {
+  try {
+    await ElMessageBox.confirm('确认清空最近看过的记录？', '清空确认', {
+      confirmButtonText: '清空', cancelButtonText: '取消', type: 'warning'
+    })
+    itemStore.clearRecentViewed()
+    ElMessage.success('已清空')
+  } catch {
+    // 用户取消
+  }
 }
 </script>
 
@@ -439,6 +468,18 @@ const removeItem = async (item) => {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 18px;
+}
+
+.recent-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+
+  .recent-count {
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
 }
 
 @media (max-width: 768px) {
