@@ -83,6 +83,22 @@
           </div>
           <el-empty v-else description="暂无收藏" />
         </el-tab-pane>
+
+        <el-tab-pane label="最近看过" name="recent">
+          <div v-if="recentItems.length" class="recent-section">
+            <div class="section-header">
+              <span class="recent-count">共 {{ recentItems.length }} 条浏览记录</span>
+              <button class="act-btn danger" @click="clearRecent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                一键清空
+              </button>
+            </div>
+            <div class="fav-grid">
+              <ItemCard v-for="item in recentItems" :key="item.id" :item="item" />
+            </div>
+          </div>
+          <el-empty v-else description="暂无浏览记录" />
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
@@ -107,6 +123,7 @@ const activeTab = ref(route.query.tab || 'orders')
 const myOrders = computed(() => orderStore.getMyOrders(userStore.currentUser?.id))
 const myPublished = computed(() => itemStore.getMyPublished(userStore.currentUser?.id))
 const favItems = computed(() => itemStore.getFavoriteItems())
+const recentItems = computed(() => itemStore.getRecentItems())
 
 const stats = computed(() => [
   { num: myPublished.value.length, label: '发布' },
@@ -143,6 +160,12 @@ const removeItem = async (item) => {
   await ElMessageBox.confirm('确认删除？', '删除确认', { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' })
   itemStore.removeItem(item.id)
   ElMessage.success('已删除')
+}
+
+const clearRecent = async () => {
+  await ElMessageBox.confirm('确认清空所有浏览记录？', '清空确认', { confirmButtonText: '清空', cancelButtonText: '取消', type: 'warning' })
+  itemStore.clearRecentHistory()
+  ElMessage.success('已清空浏览记录')
 }
 </script>
 
@@ -439,6 +462,28 @@ const removeItem = async (item) => {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 18px;
+}
+
+.recent-section {
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .recent-count {
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .act-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 }
 
 @media (max-width: 768px) {

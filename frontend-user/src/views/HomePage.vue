@@ -67,6 +67,28 @@
       </div>
     </section>
 
+    <!-- 最近看过 -->
+    <section v-if="recentItems.length" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">最近看过</h2>
+          <div class="header-actions">
+            <button class="clear-btn" @click="clearRecent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+              清空
+            </button>
+            <button class="view-all-btn" @click="$router.push({ path: '/profile', query: { tab: 'recent' } })">
+              查看全部
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="item-grid">
+          <ItemCard v-for="item in recentItems.slice(0, 8)" :key="item.id" :item="item" />
+        </div>
+      </div>
+    </section>
+
     <!-- 热门推荐 -->
     <section class="page-section">
       <div class="container">
@@ -122,6 +144,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useItemStore } from '@/stores/item'
 import { GAME_TYPES } from '@/constants'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import ItemCard from '@/components/ItemCard.vue'
 
 const router = useRouter()
@@ -132,6 +155,13 @@ onMounted(() => { itemStore.init() })
 
 const hotItems = computed(() => itemStore.getHotItems())
 const latestItems = computed(() => itemStore.getLatestItems())
+const recentItems = computed(() => itemStore.getRecentItems())
+
+const clearRecent = async () => {
+  await ElMessageBox.confirm('确认清空所有浏览记录？', '清空确认', { confirmButtonText: '清空', cancelButtonText: '取消', type: 'warning' })
+  itemStore.clearRecentHistory()
+  ElMessage.success('已清空浏览记录')
+}
 
 const doSearch = () => {
   const kw = heroSearch.value.trim()
@@ -432,6 +462,31 @@ const advantages = [
 
   .section-title {
     margin-bottom: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.clear-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 13px;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.25s;
+
+  &:hover {
+    background: rgba(255, 71, 87, 0.1);
   }
 }
 
